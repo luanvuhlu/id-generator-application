@@ -1,0 +1,24 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+metadata:
+  name: id-generator-base
+
+resources:
+- configmap.yaml
+- statefulset.yaml
+- service.yaml
+- hpa.yaml
+- simple-ingress.yaml  # Using simple ingress to avoid validation issues
+
+labels:
+- pairs:
+    app: id-generator-application
+  
+commonAnnotations:
+  version: v1.0.0
+  maintainer: luanvv
+
+images:
+- name: id-generator-application
+  newTag: latest

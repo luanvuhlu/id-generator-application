@@ -1,0 +1,42 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: id-generator-config
+  labels:
+    app: id-generator-application
+data:
+  application.properties: |
+    # Application Configuration
+    spring.application.name=id-generator-application
+    server.port=8080
+    
+    # Actuator Configuration for Kubernetes
+    management.endpoints.web.exposure.include=health,info,metrics,prometheus
+    management.endpoints.web.base-path=/actuator
+    management.endpoint.health.show-details=always
+    management.endpoint.health.show-components=always
+    management.endpoint.health.probes.enabled=true
+    
+    # Kubernetes Health Checks
+    management.endpoint.health.probes.add-additional-paths=true
+    management.health.livenessstate.enabled=true
+    management.health.readinessstate.enabled=true
+    
+    # Metrics and Monitoring
+    management.prometheus.metrics.export.enabled=true
+    management.metrics.distribution.percentiles-histogram.http.server.requests=true
+    management.metrics.tags.application=${spring.application.name}
+    
+    # Database Configuration (H2 for demo)
+    spring.datasource.url=jdbc:h2:mem:testdb
+    spring.datasource.driverClassName=org.h2.Driver
+    spring.datasource.username=sa
+    spring.datasource.password=password
+    spring.h2.console.enabled=false
+    spring.jpa.database-platform=org.hibernate.dialect.H2Dialect
+    spring.jpa.hibernate.ddl-auto=create-drop
+    
+    # Logging Configuration
+    logging.level.com.luanvv=INFO
+    logging.level.org.springframework.web=INFO
+    logging.pattern.console=%d{yyyy-MM-dd HH:mm:ss} - %msg%n

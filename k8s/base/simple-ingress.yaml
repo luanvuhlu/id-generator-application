@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: id-generator-simple-ingress
+  labels:
+    app: id-generator-application
+  annotations:
+    # Minimal annotations to avoid validation issues
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+spec:
+  ingressClassName: nginx
+  rules:
+  - http:  # No specific host - catch all
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: id-generator-service
+            port:
+              number: 80
