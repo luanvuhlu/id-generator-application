@@ -2,7 +2,7 @@
 
 A Spring Boot microservice application designed to run on Kubernetes with load balancing, health checks, metrics, and auto-scaling capabilities.
 
-## How Id Generator Works
+## Id Generators
 
 ### UUID Generation (Most simple)
 The application generates UUIDs using Java's built-in `java.util.UUID` class, ensuring globally unique identifiers.
@@ -25,6 +25,14 @@ The application can generate sequential IDs using a simple counter stored in mem
 
 ### Concatenation ID Generation (Recommended)
 The application can generate IDs by concatenating epoch time, server ID and a counter. The format is `epochTime-serverId-counter`, which ensures uniqueness across instances. Counters are reset periodically to avoid overflow.
+
+Example: `175441612530700070785`  
+* `1754416125307` is epoch time
+* `0007` is server id
+* `0785` is counter
+
+Depending on the requirements, the server id and counter can be adjusted to fit the expected load and number of instances. The counter can be reset periodically to avoid overflow, and the server ID can be derived from the pod name or a unique identifier for each instance.
+
 **Pros**:
 - Combines timestamp, server ID, and counter for uniqueness
 - Provides a readable format
@@ -77,25 +85,6 @@ Test the load balancing and auto-scaling:
 ```bash
 java ConcurrentTester.java
 ```
-
-### K8s Structure
-
-┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-│    ConfigMap    │───▶│   Deployment    │◄───│      HPA        │
-│  (Config Data)  │    │   (Pod Mgmt)    │    │  (Auto Scaler)  │
-└─────────────────┘    └─────────────────┘    └─────────────────┘
-                                │
-                                ▼
-                       ┌─────────────────┐    ┌─────────────────┐
-                       │      Pods       │◄───│    Service      │
-                       │ (App Instances) │    │ (Load Balancer) │
-                       └─────────────────┘    └─────────────────┘
-                                                       │
-                                                       ▼
-                                              ┌─────────────────┐
-                                              │     Ingress     │
-                                              │ (External Access)│
-                                              └─────────────────┘
 
 ## Contributing
 
